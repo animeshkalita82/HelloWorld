@@ -1,0 +1,140 @@
+.expense-summary {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  animation: fadeInUp 0.6s ease;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.summary-header {
+  margin-bottom: 20px;
+}
+
+.summary-header h2 {
+  color: #333;
+  font-size: 1.5em;
+  margin: 0;
+}
+
+.total-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.total-label {
+  margin: 0;
+  font-size: 0.95em;
+  opacity: 0.95;
+  margin-bottom: 8px;
+}
+
+.total-amount {
+  margin: 0;
+  font-size: 2.5em;
+  font-weight: 700;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.categories-section {
+  margin-top: 25px;
+}
+
+.categories-section h3 {
+  color: #333;
+  font-size: 1.1em;
+  margin-bottom: 15px;
+}
+
+.categories-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.category-item {
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 10px;
+  border-left: 4px solid #667eea;
+  transition: all 0.3s ease;
+}
+
+.category-item:hover {
+  background: #fff;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.category-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.category-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #333;
+  font-weight: 600;
+  font-size: 0.95em;
+}
+
+.category-emoji {
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+.category-amount {
+  color: #667eea;
+  font-weight: 700;
+  font-size: 0.95em;
+}
+
+.category-bar {
+  height: 6px;
+  background: #e0e0e0;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.category-progress {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+  min-width: 2px;
+}
+
+.category-percentage {
+  display: inline-block;
+  font-size: 0.75em;
+  color: #999;
+  font-weight: 600;
+}
+
+.no-data {
+  text-align: center;
+  padding: 30px 20px;
+  color: #999;
+}
+
+.no-data p {
+  margin: 0;
+  font-size: 1em;
+}

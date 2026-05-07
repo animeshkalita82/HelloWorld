@@ -1,0 +1,23 @@
+[
+  {
+    "id": "49a84713-94f5-4e42-8f72-505270fe64c3",
+    "description": "Lunch at Restaurant",
+    "amount": 1225.5,
+    "category": "Food",
+    "date": "2026-05-07T19:46:41.587488"
+  },
+  {
+    "id": "4cd808f7-0263-4483-93cd-77fef8af3ab2",
+    "description": "Uber ride to work",
+    "amount": 15.75,
+    "category": "Transport",
+    "date": "2026-05-07T19:47:13.540775"
+  },
+  {
+    "id": "0a430b61-0a01-41b6-9abf-a6db975ebe7e",
+    "description": "Movie tickets",
+    "amount": 45.0,
+    "category": "Entertainment",
+    "date": "2026-05-07T19:48:08.759955"
+  }
+]

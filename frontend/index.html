@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Expense Calculator</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .left-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .expense-summary {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .expenses-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #f5c6cb;
+        }
+
+        /* Form Styles */
+        .expense-form h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: white;
+            color: #333;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input.input-error,
+        .form-group select.input-error {
+            border-color: #dc3545;
+        }
+
+        .error-text {
+            color: #dc3545;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        .submit-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Summary Styles */
+        .expense-summary h2 {
+            color: #333;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+
+        .total-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .total-label {
+            margin: 0;
+            font-size: 0.95em;
+            opacity: 0.95;
+            margin-bottom: 8px;
+        }
+
+        .total-amount {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .categories-section {
+            margin-top: 25px;
+        }
+
+        .categories-section h3 {
+            color: #333;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .categories-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .category-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .category-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .category-emoji {
+            font-size: 1.2em;
+        }
+
+        .category-amount {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .category-bar {
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .category-progress {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        /* Expense List Styles */
+        .expenses-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .expense-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .expense-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .expense-item:hover {
+            background: white;
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.15);
+        }
+
+        .expense-content {
+            flex: 1;
+        }
+
+        .expense-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .expense-description {
+            color: #333;
+            font-size: 1em;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .expense-category {
+            color: #999;
+            font-size: 0.85em;
+            margin: 4px 0 0 0;
+        }
+
+        .expense-details {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 8px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .expense-amount {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .expense-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 15px;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .edit-btn:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .delete-btn:hover {
+            background: rgba(220, 53, 69, 0.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .left-panel {
+                position: static;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function ExpenseForm({ onAddExpense }) {
+            const [formData, setFormData] = useState({
+                description: '',
+                amount: '',
+                category: 'Food'
+            });
+            const [errors, setErrors] = useState({});
+            const CATEGORIES = ['Food', 'Transport', 'Entertainment', 'Utilities', 'Healthcare', 'Shopping', 'Other'];
+
+            const handleInputChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({ ...prev, [name]: value }));
+                if (errors[name]) {
+                    setErrors(prev => ({ ...prev, [name]: '' }));
+                }
+            };
+
+            const validateForm = () => {
+                const newErrors = {};
+                if (!formData.description.trim()) {
+                    newErrors.description = 'Description is required';
+                }
+                if (!formData.amount || parseFloat(formData.amount) <= 0) {
+                    newErrors.amount = 'Amount must be greater than 0';
+                }
+                if (!formData.category) {
+                    newErrors.category = 'Category is required';
+                }
+                setErrors(newErrors);
+                return Object.keys(newErrors).length === 0;
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (!validateForm()) return;
+
+                onAddExpense({
+                    description: formData.description.trim(),
+                    amount: parseFloat(formData.amount),
+                    category: formData.category
+                });
+
+                setFormData({ description: '', amount: '', category: 'Food' });
+                setErrors({});
+            };
+
+            return (
+                <div className="expense-form">
+                    <h2>Add New Expense</h2>
+                    <form onSubmit={handleSubmit}>
+                        <div className="form-group">
+                            <label htmlFor="description">Description</label>
+                            <input
+                                type="text"
+                                id="description"
+                                name="description"
+                                value={formData.description}
+                                onChange={handleInputChange}
+                                placeholder="e.g., Lunch at restaurant"
+                                className={errors.description ? 'input-error' : ''}
+                            />
+                            {errors.description && <span className="error-text">{errors.description}</span>}
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor="amount">Amount ($)</label>
+                            <input
+                                type="number"
+                                id="amount"
+                                name="amount"
+                                value={formData.amount}
+                                onChange={handleInputChange}
+                                placeholder="0.00"
+                                step="0.01"
+                                min="0"
+                                className={errors.amount ? 'input-error' : ''}
+                            />
+                            {errors.amount && <span className="error-text">{errors.amount}</span>}
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor="category">Category</label>
+                            <select
+                                id="category"
+                                name="category"
+                                value={formData.category}
+                                onChange={handleInputChange}
+                                className={errors.category ? 'input-error' : ''}
+                            >
+                                {CATEGORIES.map(cat => (
+                                    <option key={cat} value={cat}>{cat}</option>
+                                ))}
+                            </select>
+                            {errors.category && <span className="error-text">{errors.category}</span>}
+                        </div>
+
+                        <button type="submit" className="submit-btn">Add Expense</button>
+                    </form>
+                </div>
+            );
+        }
+
+        function ExpenseList({ expenses, onDelete }) {
+            const getCategoryEmoji = (category) => {
+                const emojis = {
+                    'Food': '🍽️',
+                    'Transport': '🚗',
+                    'Entertainment': '🎬',
+                    'Utilities': '💡',
+                    'Healthcare': '🏥',
+                    'Shopping': '🛍️',
+                    'Other': '📌'
+                };
+                return emojis[category] || '📌';
+            };
+
+            const formatDate = (dateString) => {
+                if (!dateString) return '';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            };
+
+            if (!expenses || expenses.length === 0) {
+                return (
+                    <div className="empty-state">
+                        <p className="empty-icon">📭</p>
+                        <p>No expenses yet. Add your first expense!</p>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="expense-list">
+                    {expenses.map(expense => (
+                        <div key={expense.id} className="expense-item">
+                            <div className="expense-content">
+                                <div className="expense-header">
+                                    <span className="category-emoji">{getCategoryEmoji(expense.category)}</span>
+                                    <div>
+                                        <p className="expense-description">{expense.description}</p>
+                                        <p className="expense-category">{expense.category}</p>
+                                    </div>
+                                </div>
+                                <div className="expense-details">
+                                    <span>{formatDate(expense.date)}</span>
+                                    <span className="expense-amount">${expense.amount.toFixed(2)}</span>
+                                </div>
+                            </div>
+                            <div className="expense-actions">
+                                <button
+                                    className="delete-btn"
+                                    onClick={() => onDelete(expense.id)}
+                                    title="Delete expense"
+                                >
+                                    🗑️
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        function ExpenseSummary({ total, categoryData }) {
+            const getCategoryEmoji = (category) => {
+                const emojis = {
+                    'Food': '🍽️',
+                    'Transport': '🚗',
+                    'Entertainment': '🎬',
+                    'Utilities': '💡',
+                    'Healthcare': '🏥',
+                    'Shopping': '🛍️',
+                    'Other': '📌'
+                };
+                return emojis[category] || '📌';
+            };
+
+            const getCategoryColor = (category) => {
+                const colors = {
+                    'Food': '#FF6B6B',
+                    'Transport': '#4ECDC4',
+                    'Entertainment': '#45B7D1',
+                    'Utilities': '#FFA07A',
+                    'Healthcare': '#98D8C8',
+                    'Shopping': '#F7DC6F',
+                    'Other': '#B19CD9'
+                };
+                return colors[category] || '#667eea';
+            };
+
+            const sortedCategories = Object.entries(categoryData).sort((a, b) => b[1] - a[1]);
+
+            const getPercentage = (amount) => {
+                if (total === 0) return 0;
+                return Math.round((amount / total) * 100);
+            };
+
+            return (
+                <div className="expense-summary">
+                    <h2>Summary</h2>
+                    <div className="total-card">
+                        <p className="total-label">Total Expenses</p>
+                        <p className="total-amount">${total.toFixed(2)}</p>
+                    </div>
+
+                    {sortedCategories.length > 0 && (
+                        <div className="categories-section">
+                            <h3>By Category</h3>
+                            <div className="categories-list">
+                                {sortedCategories.map(([category, amount]) => (
+                                    <div key={category} className="category-item">
+                                        <div className="category-header">
+                                            <span className="category-name">
+                                                <span className="category-emoji">{getCategoryEmoji(category)}</span>
+                                                {category}
+                                            </span>
+                                            <span className="category-amount">${amount.toFixed(2)}</span>
+                                        </div>
+                                        <div className="category-bar">
+                                            <div
+                                                className="category-progress"
+                                                style={{
+                                                    width: `${getPercentage(amount)}%`,
+                                                    background: getCategoryColor(category)
+                                                }}
+                                            />
+                                        </div>
+                                        <span style={{fontSize: '0.75em', color: '#999'}}>{getPercentage(amount)}%</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function App() {
+            const [expenses, setExpenses] = useState([]);
+            const [total, setTotal] = useState(0);
+            const [categoryData, setCategoryData] = useState({});
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState(null);
+
+            const API_BASE_URL = 'http://localhost:8080/api';
+
+            const fetchExpenses = async () => {
+                setLoading(true);
+                setError(null);
+                try {
+                    const response = await axios.get(`${API_BASE_URL}/expenses`);
+                    setExpenses(response.data);
+
+                    const totalResponse = await axios.get(`${API_BASE_URL}/expenses/total`);
+                    setTotal(totalResponse.data);
+
+                    const categoryResponse = await axios.get(`${API_BASE_URL}/expenses/by-category`);
+                    setCategoryData(categoryResponse.data);
+                } catch (err) {
+                    setError('Failed to connect to backend. Make sure the server is running on port 8080');
+                    console.error(err);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleAddExpense = async (expenseData) => {
+                try {
+                    await axios.post(`${API_BASE_URL}/expenses`, expenseData);
+                    fetchExpenses();
+                } catch (err) {
+                    setError('Failed to add expense: ' + err.message);
+                }
+            };
+
+            const handleDeleteExpense = async (id) => {
+                try {
+                    await axios.delete(`${API_BASE_URL}/expenses/${id}`);
+                    fetchExpenses();
+                } catch (err) {
+                    setError('Failed to delete expense: ' + err.message);
+                }
+            };
+
+            useEffect(() => {
+                fetchExpenses();
+                const interval = setInterval(fetchExpenses, 30000);
+                return () => clearInterval(interval);
+            }, []);
+
+            return (
+                <div className="container">
+                    <header className="header">
+                        <h1>💰 Expense Calculator</h1>
+                        <p>Track and manage your expenses efficiently</p>
+                    </header>
+
+                    {error && <div className="error-message">{error}</div>}
+
+                    <div className="main-content">
+                        <div className="left-panel">
+                            <ExpenseForm onAddExpense={handleAddExpense} />
+                        </div>
+
+                        <div className="right-panel">
+                            <ExpenseSummary total={total} categoryData={categoryData} />
+
+                            <div className="expenses-section">
+                                <h2>Recent Expenses</h2>
+                                {loading ? (
+                                    <p className="loading">Loading expenses...</p>
+                                ) : (
+                                    <ExpenseList
+                                        expenses={expenses}
+                                        onDelete={handleDeleteExpense}
+                                    />
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
